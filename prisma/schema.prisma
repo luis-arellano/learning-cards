@@ -1,0 +1,59 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Card {
+  id            String   @id @default(cuid())
+  foreignWord   String
+  translation   String
+  imagePath     String?
+  language      String   @default("es")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  deckId        String?
+  deck          Deck?    @relation(fields: [deckId], references: [id])
+  
+  // Practice tracking
+  practiceHistory PracticeSession[]
+  
+  // Spaced repetition fields
+  easeFactor    Float   @default(2.5)
+  interval      Int     @default(1)
+  repetition    Int     @default(0)
+  nextReview    DateTime @default(now())
+  
+  @@map("cards")
+}
+
+model Deck {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  cards       Card[]
+  
+  @@map("decks")
+}
+
+model PracticeSession {
+  id        String   @id @default(cuid())
+  cardId    String
+  card      Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  correct   Boolean
+  timeSpent Int      // milliseconds
+  createdAt DateTime @default(now())
+  
+  @@map("practice_sessions")
+}
